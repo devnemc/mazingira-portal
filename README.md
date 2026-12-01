@@ -26,20 +26,20 @@ This endpoint allows ASC to submit application details to NMP. The submitted app
   "ascApplicationNumber": "ASC-2026-000123",
   "goodsLines": [
     {
-      "hsCode": "8471.30.00",
+      "hsCode": "8373052",
       "description": "Portable automatic data processing machines",
       "quantity": 10,
       "gazetteLine": "Line 25",
       "rate": 5.0,
-      "levyUsd": 1250.00
+      "fee": 1250.00
     },
     {
-      "hsCode": "8517.62.00",
+      "hsCode": "8373652",
       "description": "Network communication equipment",
       "quantity": 5,
       "gazetteLine": "Line 31",
       "rate": 10.0,
-      "levyUsd": 750.00
+      "fee": 750.00
     }
   ],
   "total": 2000.00
@@ -58,7 +58,7 @@ This endpoint allows ASC to submit application details to NMP. The submitted app
 | quantity | Number | Quantity of the goods. |
 | gazetteLine | String | Applicable gazette line reference. |
 | rate | Number | Applicable levy rate. |
-| levyUsd | Decimal | Levy amount for the respective goods line, in USD. |
+| fee | Decimal | Levy amount for the respective goods line, in USD. |
 | total | Decimal | Total levy amount for all goods lines, in USD. |
 
 **Validation Requirements**
@@ -100,7 +100,7 @@ The certificate submission must include:
       "quantity": 10,
       "gazetteLine": "Line 25",
       "rate": 5.0,
-      "levyUsd": 1250.00
+      "fee": 1250.00
     }
   ],
   "verifyLink": "https://example.go.tz/certificates/verify/CERT-2026-000123"
@@ -122,7 +122,7 @@ The certificate submission must include:
 | quantity | Number | Quantity of the goods. |
 | gazetteLine | String | Applicable gazette line reference. |
 | rate | Number | Applicable levy rate. |
-| levyUsd | Decimal | Levy amount for the respective goods line, in USD. |
+| fee | Decimal | Levy amount for the respective goods line, in USD. |
 | verifyLink | String | URL used to independently verify the authenticity and validity of the certificate. |
 
 **Certificate PDF**
@@ -328,34 +328,3 @@ NMP will send:
     - Payment channel
     - Transaction reference
     - Full payment status
-
-## 7. Integration Flow
-
-The overall data exchange will follow the following flow:
-
-```text
-                    ASC
-                     │
-                     │  1. Application
-                     │  ──────────────────────►
-                     │
-                     │                        NMP
-                     │                         │
-                     │                         │
-                     │                         │ 2. Bill
-                     │                         │
-                     │  ◄──────────────────────
-                     │
-                     │  3. Customer / Bill / Payment
-                     │  ◄──────────────────────
-                     │
-                     │
-                     │  4. Certificate
-                     │  ──────────────────────►
-                     │
-                    ASC
-```
-
-All data exchanged between NMP and ASC will be transmitted through secured HTTPS endpoints and authenticated using the agreed public/private key security mechanism.
-
-NMP will validate incoming data before accepting and processing it, while ASC should validate the data received from NMP before updating its records.
