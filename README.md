@@ -247,7 +247,7 @@ If all validations pass, MP will accept the certificate, store the PDF document,
 
 * All API requests must use HTTPS.
 * Requests must be authenticated using the agreed public/private key security mechanism.
-* Request and response payloads will use JSON, except for certificate submissions, which will use `multipart/form-data` to accommodate both the PDF document and JSON metadata.
+* Request and response payloads will use JSON.
 * MP will validate incoming data before processing or storing it.
 * Failed submissions will return appropriate HTTP error status codes and descriptive error messages.
 * Successful submissions will return a confirmation response.
@@ -278,3 +278,4 @@ If all validations pass, MP will accept the certificate, store the PDF document,
 
 1. **ASC Application Information:** Customer ID, ASC application number, Goods lines (HS codes, descriptions, quantities, gazette lines, rates, levy amounts), Total amount.
 2. **Certificate Information:** Certificate PDF, Certificate number, Issue date, Customer ID, ASC application number, Control number, Goods lines, Certificate verification link.
+
