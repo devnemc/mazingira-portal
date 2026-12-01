@@ -24,7 +24,9 @@ The end-to-end integration follows a sequential five-step lifecycle:
 
 MP will provide customer information to ASC to register or synchronize customer records prior to or alongside an application. Each payload will include a status tag indicating the action required (e.g., if tagged as NEW, ASC must save it as a new record). For data synchronization and reconciliation, MP will expose a GET API for ASC to query customer records, while ASC will be required to expose a POST endpoint for MP to push customer updates directly to the ASC system.
 
+**MP Endpoint**
 
+`POST https://mp.nemc.or.tz/api/v1/customers`
 **Customer Data Payload (JSON)**
 
 ```json
@@ -132,6 +134,7 @@ MP sends billing information to ASC when a bill and payment control number are g
   "currency": "USD",
   "amount": 2000.00,
   "exchangeRate": "2500.00",
+  "Status": "wait for payment"
   "billExpire": "2026-12-15"
 }
 
@@ -187,32 +190,24 @@ MP sends payment information to ASC when payment is made against an ASC applicat
 
 ### 2.5 Step 5: Receive Certificate (ASC → MP)
 
-This endpoint allows ASC to submit an issued certificate to MP once payment is confirmed. The certificate submission consists of a PDF document and its associated metadata in JSON format sent together in a single `multipart/form-data` request.
+This endpoint allows ASC to submit an issued certificate metadata to MP once payment is confirmed. The certificate submission consists of a metadata in JSON format in a single request.
 
 **Endpoint**
 
-`POST https://MP.nemc.or.tz/api/v1/certificates`
+`POST https://mp.nemc.or.tz/api/v1/certificates`
 
 **Metadata Payload (JSON)**
 
 ```json
 {
-  "certificateNumber": "CERT-2026-000123",
-  "issueDate": "2026-11-30",
-  "customerId": "CUST-001",
   "ascApplicationNumber": "ASC-2026-000123",
-  "controlNumber": "991234567890",
-  "goodsLines": [
-    {
-      "hsCode": "8471.30.00",
-      "description": "Portable automatic data processing machines",
-      "quantity": 10,
-      "gazetteLine": "Line 25",
-      "rate": 5.0,
-      "fee": 1250.00
-    }
-  ],
-  "verifyLink": "[https://example.go.tz/certificates/verify/CERT-2026-000123](https://example.go.tz/certificates/verify/CERT-2026-000123)"
+  "status": "pass",
+  "remark": "",
+  "certificate": {
+    "certificateNumber": "CERT-2026-000123",
+    "issueDate": "2026-11-30",
+    "customerId": "CUST-001"
+  }
 }
 
 ```
@@ -232,6 +227,7 @@ This endpoint allows ASC to submit an issued certificate to MP once payment is c
 | `quantity` | Number | Quantity of the goods. |
 | `gazetteLine` | String | Applicable gazette line reference. |
 | `rate` | Number | Applicable levy rate. |
+| `status` | String | `PASS/FAIL`|
 | `fee` | Decimal | Levy amount for the respective goods line, in USD. |
 | `verifyLink` | String | URL used to independently verify the authenticity and validity of the certificate. |
 
