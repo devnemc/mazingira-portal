@@ -138,7 +138,7 @@ MP sends billing information to ASC when a bill and payment control number are g
   "currency": "USD",
   "amount": 2000.00,
   "exchangeRate": "2500.00",
-  "Status": "wait for payment"
+  "Status": "wait for payment",
   "billExpire": "2026-12-15"
 }
 
@@ -206,7 +206,7 @@ This endpoint allows ASC to submit an issued certificate metadata to MP once pay
 {
   "ascApplicationNumber": "ASC-2026-000123",
   "status": "pass",
-  "remark": "",
+  "remark": "The certificate issued successfully",
   "certificate": {
     "certificateNumber": "CERT-2026-000123",
     "issueDate": "2026-11-30",
@@ -218,22 +218,15 @@ This endpoint allows ASC to submit an issued certificate metadata to MP once pay
 
 **Field Descriptions**
 
-| Field | Data Type | Description |
-| --- | --- | --- |
-| `certificateNumber` | String | Unique certificate reference number issued by ASC. |
-| `issueDate` | Date | Date on which the certificate was issued (`YYYY-MM-DD`). |
-| `customerId` | String | Customer identifier associated with the certificate. |
-| `ascApplicationNumber` | String | ASC application number associated with the certificate. |
-| `controlNumber` | String | Payment control number associated with the application. |
-| `goodsLines` | Array | List of goods covered by the issued certificate. |
-| `hsCode` | String | Harmonized System code of the goods. |
-| `description` | String | Description of the goods. |
-| `quantity` | Number | Quantity of the goods. |
-| `gazetteLine` | String | Applicable gazette line reference. |
-| `rate` | Number | Applicable levy rate. |
-| `status` | String | `PASS/FAIL`|
-| `fee` | Decimal | Levy amount for the respective goods line, in USD. |
-| `verifyLink` | String | URL used to independently verify the authenticity and validity of the certificate. |
+| Field | Data Type | Description                                              |
+| --- |-----------|----------------------------------------------------------|
+| `certificateNumber` | String    | Unique certificate reference number issued by ASC.       |
+| `certificate` | Object    | Is un Object contain certificateNumber, issueDate, customerId.     |
+| `issueDate` | Date      | Date on which the certificate was issued (`YYYY-MM-DD`). |
+| `customerId` | String    | Customer identifier associated with the certificate.     |
+| `ascApplicationNumber` | String    | ASC application number associated with the certificate.  |
+| `status` | String    | ASC Should state whether the Inpection `SUCCESS/FAIL`    |
+| `fee` | Decimal   | Levy amount for the respective goods line, in USD.       |
 
 **Validation Requirements**
 
@@ -285,7 +278,3 @@ If all validations pass, MP will accept the certificate, store the PDF document,
 
 1. **ASC Application Information:** Customer ID, ASC application number, Goods lines (HS codes, descriptions, quantities, gazette lines, rates, levy amounts), Total amount.
 2. **Certificate Information:** Certificate PDF, Certificate number, Issue date, Customer ID, ASC application number, Control number, Goods lines, Certificate verification link.
-
-```
-
-```
