@@ -22,7 +22,7 @@ The end-to-end integration follows a sequential five-step lifecycle:
 
 ### 2.1 Step 1: Customer Information (MP → ASC)
 
-MP will provide customer information to ASC to register or synchronize customer records prior to or alongside an application. Each payload will include a status tag indicating the action required (e.g., if tagged as NEW, ASC must save it as a new record). For data synchronization and reconciliation, MP will expose a GET API for ASC to query customer records, while ASC will be required to expose a POST endpoint for MP to push customer updates directly to the ASC system.
+MP will provide customer information to ASC to register or synchronize customer records prior to or alongside an application. Each payload will include a status tag indicating the action required (e.g., if tagged as NEW, ASC must save it as a new record if tag is UPDATE ASC will update the existing record). For data synchronization and reconciliation, MP will expose a GET API for ASC to query customer records, while ASC will be required to expose a POST endpoint for MP to push customer updates directly to the ASC system.
 
 **MP Endpoint**
 
@@ -46,16 +46,17 @@ MP will provide customer information to ASC to register or synchronize customer 
 
 **Field Descriptions**
 
-| Field | Data Type | Description |
-| --- | --- | --- |
-| `customerId` | String | Unique customer identifier in MP. |
-| `clientName` | String | Registered name of the customer/client. |
-| `tin` | Long | Taxpayer Identification Number (TIN) of the customer. |
-| `contactPerson` | String | Name of the customer's contact person. |
-| `email` | String | Customer's email address. |
-| `phone` | String | Customer's contact telephone number. |
-| `address` | String | Customer's registered or contact address. |
-| `customerType` | CustomerType | Type/category of the customer. |
+| Field | Data Type | Description                                           |
+| --- |-----------|-------------------------------------------------------|
+| `customerId` | String    | Unique customer identifier in MP.                     |
+| `clientName` | String    | Registered name of the customer/client.               |
+| `tin` | Long      | Taxpayer Identification Number (TIN) of the customer. |
+| `contactPerson` | String    | Name of the customer's contact person.                |
+| `email` | String    | Customer's email address.                             |
+| `phone` | String    | Customer's contact telephone number.                  |
+| `address` | String    | Customer's registered or contact address.             |
+| `customerType` | String    | Type/category of the customer.                        |
+| `tag` | String    | NEW/UPDATE.                                           |
 
 ---
 
@@ -80,6 +81,7 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
       "quantity": 10,
       "gazetteLine": "Line 25",
       "rate": 5.0,
+      "currency": "USD",
       "fee": 1250.00
     },
     {
@@ -88,6 +90,7 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
       "quantity": 5,
       "gazetteLine": "Line 31",
       "rate": 10.0,
+      "currency": "USD",
       "fee": 750.00
     }
   ],
@@ -98,18 +101,19 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
 
 **Field Descriptions**
 
-| Field | Data Type | Description |
-| --- | --- | --- |
-| `customerId` | String | Unique customer identifier in the ASC system. |
-| `ascApplicationNumber` | String | Unique ASC application reference number. |
-| `goodsLines` | Array | List of goods associated with the application. |
-| `hsCode` | String | Harmonized System (HS) code identifying the goods. |
-| `description` | String | Description of the goods. |
-| `quantity` | Number | Quantity of the goods. |
-| `gazetteLine` | String | Applicable gazette line reference. |
-| `rate` | Number | Applicable levy rate. |
-| `fee` | Decimal | Levy amount for the respective goods line, in USD. |
-| `total` | Decimal | Total levy amount for all goods lines, in USD. |
+| Field                  | Data Type | Description                                        |
+|------------------------|-----------|----------------------------------------------------|
+| `customerId`           | String    | Unique customer identifier in the ASC system.      |
+| `ascApplicationNumber` | String    | Unique ASC application reference number.           |
+| `goodsLines`           | Array     | List of goods associated with the application.     |
+| `hsCode`               | String    | Harmonized System (HS) code identifying the goods. |
+| `description`          | String    | Description of the goods.                          |
+| `quantity`             | Number    | Quantity of the goods.                             |
+| `gazetteLine`          | String    | Applicable gazette line reference.                 |
+| `rate`                 | Number    | Applicable levy rate.                              |
+| `fee`                  | Decimal   | Levy amount for the respective goods line, in USD. |
+| `Currency`             | String    | Current now ASC Will send USD                      |
+| `total`                | Decimal   | Total levy amount for all goods lines, in USD.     |
 
 **Validation Requirements**
 
