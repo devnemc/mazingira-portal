@@ -329,7 +329,7 @@ NMP will send:
     - Transaction reference
     - Full payment status
 
-## 5. Integration Flow
+## 7. Integration Flow
 
 The overall data exchange will follow the following flow:
 
