@@ -6,6 +6,9 @@ This document outlines the API integration between the APC (NEMC Mazingira Porta
 
 Communication between the two systems will be secured using public-key cryptography. The public and private keys will be exchanged and configured between the participating systems to ensure secure communication, data integrity, and authenticity.
 
+Also for each request we send to ASC please send acknowledgement as explained 
+on [ASC Acknowledgment Response Specification](#asc-acknowledgment-response-specification) Section.
+
 ---
 
 ## 2. Integration Workflow & API Specifications
@@ -26,7 +29,7 @@ MP will provide customer information to ASC to register or synchronize customer 
 
 **MP Endpoint**
 
-`POST https://mp.nemc.or.tz/api/v1/customers`
+`POST http://102.223.9.203:8080/api/v1/customers`
 **Customer Data Payload (JSON)**
 
 ```json
@@ -66,7 +69,7 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
 
 **Endpoint**
 
-`POST https://mp.nemc.or.tz/api/v1/asc-application`
+`POST http://102.223.9.203:8080/api/v1/asc-application`
 
 **Request Payload (JSON)**
 
@@ -198,7 +201,7 @@ This endpoint allows ASC to submit an issued certificate metadata to MP once pay
 
 **Endpoint**
 
-`POST https://mp.nemc.or.tz/api/v1/certificates`
+`POST http://102.223.9.203:8080/api/v1/certificates`
 
 **Metadata Payload (JSON)**
 
@@ -270,12 +273,46 @@ If all validations pass, MP will accept the certificate, store the PDF document,
 
 #### MP → ASC
 
-1. **Customer Information:** Customer ID, Client name, TIN, Contact person, Email, Phone, Address, Customer type.
+1. **Customer Information:** Customer ID, Client name, TIN, Contact person, Email, Phone, Address, Customer type, Tag.
 2. **Billing Information:** ASC application number, Control number, Currency, Bill amount, Exchange rate, Bill expiry date.
 3. **Payment Information:** ASC application number, Control number, Paid amount, Currency, Payment date, Payment channel, Transaction reference, Full payment status.
 
 #### ASC → MP
 
-1. **ASC Application Information:** Customer ID, ASC application number, Goods lines (HS codes, descriptions, quantities, gazette lines, rates, levy amounts), Total amount.
+1. **ASC Application Information:** Customer ID, ASC application number, Goods lines (HS codes, descriptions, quantities, gazette lines, rates, fee, currency), Total amount.
 2. **Certificate Information:** Certificate PDF, Certificate number, Issue date, Customer ID, ASC application number, Control number, Goods lines, Certificate verification link.
 
+## ASC Acknowledgment Response Specification
+
+This specification defines the standard acknowledgment payload (`AscAckResponseDto`) and supporting enums (`ActEventType` and `Status`) used when exchanging integration events between **MP (Mazingira Portal)** and **ASC**.
+
+---
+### Endpoint
+`POST http://102.223.9.203:8080/api/v1/asc-acknowledgments`
+
+## 1. Payload Structure (`AscAckResponseDto`)
+
+Used to confirm receipt, validation, or processing outcome for outbound MP-to-ASC events (or asynchronous status callbacks).
+
+```json
+{
+  "eventType": "PAYMENT_INFO",
+  "status": "SUCCESS",
+  "message": "Payment information processed successfully",
+  "referenceNumber": "ASC-2026-000123",
+  "timestamp": "2026-12-01T15:25:00+03:00"
+}
+
+```
+
+### Fields
+
+| Field | Type | Required | Description                                                                                              |
+| --- | --- | --- |----------------------------------------------------------------------------------------------------------|
+| `eventType` | `ActEventType` | Yes | Identifies the domain event being acknowledged (`PAYMENT_INFO`, `BILLING_INFO`, `CUSTOMER_INFO`).        |
+| `status` | `Status` | Yes | Outcome or current processing state of the event. SUCCESS,FAILED,EXCEPTION                               |
+| `message` | `String` | Yes | Human-readable detail explaining the result, validation error, or processing note.                       |
+| `referenceNumber` | `String` | Yes | Business/correlation reference (e.g., `ascApplicationNumber`, `customerId`, or `trxRef`).                |
+| `timestamp` | `String` | Yes | ISO-8601 timestamp indicating when the acknowledgment was generated (e.g., `2026-12-01T15:25:00+03:00`). |
+
+---
