@@ -6,17 +6,17 @@ This document outlines the API integration between the APC and ASC systems, incl
 
 Communication between the two systems will be secured using public-key cryptography. The public and private keys will be exchanged and configured between the participating systems to ensure secure communication, data integrity, and authenticity.
 
-## 2. NEMC Mazingira Portal (NMP) APIs
+## 2. NEMC Mazingira Portal (MP) APIs
 
-The NEMC Mazingira Portal (NMP) will expose the following APIs to allow the ASC system to submit application information and issued certificates.
+The NEMC Mazingira Portal (MP) will expose the following APIs to allow the ASC system to submit application information and issued certificates.
 
 ### 2.1 ASC Application Submission API
 
-This endpoint allows ASC to submit application details to NMP. The submitted application information will be used to establish a record of the ASC application within the NEMC system.
+This endpoint allows ASC to submit application details to MP. The submitted application information will be used to establish a record of the ASC application within the NEMC system.
 
 **Endpoint:**
 
-`POST https://nmp.nemc.or.tz/api/v1/asc-application`
+`POST https://MP.nemc.or.tz/api/v1/asc-application`
 
 **Request Payload (JSON)**
 
@@ -71,11 +71,11 @@ This endpoint allows ASC to submit application details to NMP. The submitted app
 
 ### 2.2 Certificate Submission API
 
-This endpoint allows ASC to submit an issued certificate to NMP. The certificate will consist of a PDF document and its associated metadata in JSON format.
+This endpoint allows ASC to submit an issued certificate to MP. The certificate will consist of a PDF document and its associated metadata in JSON format.
 
 **Endpoint:**
 
-`POST https://nmp.nemc.or.tz/api/v1/certificates`
+`POST https://MP.nemc.or.tz/api/v1/certificates`
 
 **Submission Requirements**
 
@@ -131,13 +131,13 @@ The certificate PDF must be submitted together with the metadata in the same API
 
 **Validation Requirements**
 
-NMP will perform the following validations before accepting the certificate:
+MP will perform the following validations before accepting the certificate:
 
-1. **Customer Validation:** The submitted customer ID must match an existing customer record in NMP. If the customer does not exist or the ID does not match, the submission will be rejected.
+1. **Customer Validation:** The submitted customer ID must match an existing customer record in MP. If the customer does not exist or the ID does not match, the submission will be rejected.
 
-2. **Application Validation:** The submitted ASC application number must match an existing application record in NMP and must belong to the specified customer.
+2. **Application Validation:** The submitted ASC application number must match an existing application record in MP and must belong to the specified customer.
 
-3. **Certificate Number Uniqueness:** The certificate number must be unique within NMP. If a certificate with the same number already exists, the submission will be rejected.
+3. **Certificate Number Uniqueness:** The certificate number must be unique within MP. If a certificate with the same number already exists, the submission will be rejected.
 
 4. **Metadata Validation:** All required certificate metadata fields must be provided and contain valid values.
 
@@ -145,14 +145,14 @@ NMP will perform the following validations before accepting the certificate:
 
 6. **Application Consistency:** The certificate goods lines should correspond to the goods lines submitted under the associated ASC application.
 
-If all validations pass, NMP will accept the certificate, store the PDF document, and associate it with the corresponding customer and ASC application.
+If all validations pass, MP will accept the certificate, store the PDF document, and associate it with the corresponding customer and ASC application.
 
 ## 3. General Integration Considerations
 
 - All API requests must use HTTPS.
 - Requests must be authenticated using the agreed public/private key security mechanism.
 - Request and response payloads will use JSON, except for certificate submissions, which will use multipart form data to accommodate both the PDF document and JSON metadata.
-- NMP will validate incoming data before processing or storing it.
+- MP will validate incoming data before processing or storing it.
 - Failed submissions will return appropriate HTTP error status codes and descriptive error messages.
 - Successful submissions will return a confirmation response.
 
@@ -163,9 +163,9 @@ If all validations pass, NMP will accept the certificate, store the PDF document
 | 1 | `/api/v1/asc-application` | POST | Receive ASC application details and associated goods lines. |
 | 2 | `/api/v1/certificates` | POST | Receive issued certificate PDF and its metadata. |
 
-## 5. NMP APIs for Sending Data to ASC
+## 5. MP APIs for Sending Data to ASC
 
-The NEMC Mazingira Portal (NMP) will also expose APIs for sending relevant application, billing, payment, and customer information to the ASC system.
+The NEMC Mazingira Portal (MP) will also expose APIs for sending relevant application, billing, payment, and customer information to the ASC system.
 
 The following information will be shared with ASC:
 
@@ -177,7 +177,7 @@ These APIs will be used to keep ASC updated on the billing and payment status of
 
 ### 5.1 Customer Information
 
-NMP will provide customer information associated with an ASC application.
+MP will provide customer information associated with an ASC application.
 
 **Customer Data Payload**
 
@@ -198,7 +198,7 @@ NMP will provide customer information associated with an ASC application.
 
 | Field | Data Type | Description |
 |---|---|---|
-| `customerId` | String | Unique customer identifier in NMP. |
+| `customerId` | String | Unique customer identifier in MP. |
 | `clientName` | String | Registered name of the customer/client. |
 | `tin` | Long | Taxpayer Identification Number (TIN) of the customer. |
 | `contactPerson` | String | Name of the customer's contact person. |
@@ -209,7 +209,7 @@ NMP will provide customer information associated with an ASC application.
 
 ### 5.2 Billing Information
 
-NMP will send billing information to ASC when a bill is generated for an ASC application.
+MP will send billing information to ASC when a bill is generated for an ASC application.
 
 **Billing Data Payload**
 
@@ -237,7 +237,7 @@ NMP will send billing information to ASC when a bill is generated for an ASC app
 
 ### 5.3 Payment Information
 
-NMP will send payment information to ASC when payment is made against an ASC application bill.
+MP will send payment information to ASC when payment is made against an ASC application bill.
 
 **Payment Data Payload**
 
@@ -269,9 +269,9 @@ NMP will send payment information to ASC when payment is made against an ASC app
 
 ## 6. Data Exchange Summary
 
-The integration will support data exchange in both directions between NMP and ASC.
+The integration will support data exchange in both directions between MP and ASC.
 
-### ASC → NMP
+### ASC → MP
 
 ASC will send:
 
@@ -297,9 +297,9 @@ ASC will send:
     - Goods lines
     - Certificate verification link
 
-### NMP → ASC
+### MP → ASC
 
-NMP will send:
+MP will send:
 
 1. **Customer Information**
     - Customer ID
