@@ -6,7 +6,9 @@ This document outlines the API integration between the APC (NEMC Mazingira Porta
 
 Communication between the two systems will be secured using public-key cryptography. The public and private keys will be exchanged and configured between the participating systems to ensure secure communication, data integrity, and authenticity.
 
-Also for each request we send to ASC please send acknowledgement as explained 
+On every request please add `X-Signature` and attach signature on that header.
+
+Also for each request we send to ASC please send acknowledgement as explained
 on [ASC Acknowledgment Response Specification](#asc-acknowledgment-response-specification) Section.
 
 ---
@@ -16,7 +18,7 @@ on [ASC Acknowledgment Response Specification](#asc-acknowledgment-response-spec
 The end-to-end integration follows a sequential five-step lifecycle:
 
 1. **Customer Information** (MP → ASC)
-2. **Receive Application** (ASC → MP)
+2. **Receive Application and Assessment Report** (ASC → MP)
 3. **Share Bill Information** (MP → ASC)
 4. **Payment Information** (MP → ASC)
 5. **Receive Certificate** (ASC → MP)
@@ -28,8 +30,13 @@ The end-to-end integration follows a sequential five-step lifecycle:
 MP will provide customer information to ASC to register or synchronize customer records prior to or alongside an application. Each payload will include a status tag indicating the action required (e.g., if tagged as NEW, ASC must save it as a new record if tag is UPDATE ASC will update the existing record). For data synchronization and reconciliation, MP will expose a GET API for ASC to query customer records, while ASC will be required to expose a POST endpoint for MP to push customer updates directly to the ASC system.
 
 **MP Endpoint**
-
+Use this end point to get data from our system and make sure you sign the payload as shown on the example.
 `POST http://102.223.9.203:8080/api/v1/customers`
+```json
+{
+  "tag": "NEW"
+}
+```
 **Customer Data Payload (JSON)**
 
 ```json
@@ -77,6 +84,12 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
 {
   "customerId": "CUST-001",
   "ascApplicationNumber": "ASC-2026-000123",
+  "exporter": {
+    "Name": "Shenzhen Bright Electronics Co. Ltd",
+    "Phone": "+8675500000000",
+    "Email": "export@bright-electronics.example",
+    "Address": "Nanshan District, Shenzhen, China"
+  },
   "goodsLines": [
     {
       "hsCode": "8373052",
@@ -109,6 +122,7 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
 | `customerId`           | String    | Unique customer identifier in the ASC system.      |
 | `ascApplicationNumber` | String    | Unique ASC application reference number.           |
 | `goodsLines`           | Array     | List of goods associated with the application.     |
+| `exporter`             | Object    | Object of export Detain.                           |
 | `hsCode`               | String    | Harmonized System (HS) code identifying the goods. |
 | `description`          | String    | Description of the goods.                          |
 | `quantity`             | Number    | Quantity of the goods.                             |
@@ -131,7 +145,7 @@ This endpoint allows ASC to submit application details to MP. The submitted appl
 ### 2.3 Step 3: Share Bill Information (MP → ASC)
 
 MP sends billing information to ASC when a bill and payment control number are generated for an ASC application.
-
+ASC Will share the information they need for bill acknowledgement status but initially we have these fields
 **Billing Data Payload (JSON)**
 
 ```json
@@ -163,7 +177,7 @@ MP sends billing information to ASC when a bill and payment control number are g
 ### 2.4 Step 4: Payment Information (MP → ASC)
 
 MP sends payment information to ASC when payment is made against an ASC application bill to keep ASC updated on the payment status.
-
+Also on payment we will send these information to notify you that payment settle to MP so you can process with certification process;
 **Payment Data Payload (JSON)**
 
 ```json
@@ -182,23 +196,23 @@ MP sends payment information to ASC when payment is made against an ASC applicat
 
 **Field Descriptions**
 
-| Field | Data Type | Description |
-| --- | --- | --- |
-| `ascApplicationNumber` | String | ASC application number associated with the payment. |
-| `controlNumber` | String | Control number against which the payment was made. |
-| `paidAmount` | String | Amount paid by the customer. |
-| `currency` | String | Currency in which the payment was made. |
-| `paymentDate` | Date | Date on which the payment was received. |
-| `channel` | String | Payment channel used by the customer. |
-| `trxRef` | String | Unique transaction reference for the payment. |
-| `fullPaid` | Boolean | Indicates whether the bill has been fully paid (`true` means the full amount has been paid). |
+| Field                  | Data Type | Description                                                                                  |
+|------------------------|-----------|----------------------------------------------------------------------------------------------|
+| `ascApplicationNumber` | String    | ASC application number associated with the payment.                                          |
+| `controlNumber`        | String    | Control number against which the payment was made.                                           |
+| `paidAmount`           | String    | Amount paid by the customer.                                                                 |
+| `currency`             | String    | Currency in which the payment was made.                                                      |
+| `paymentDate`          | Date      | Date on which the payment was received.                                                      |
+| `channel`              | String    | Payment channel used by the customer.                                                        |
+| `trxRef`               | String    | Unique transaction reference for the payment.                                                |
+| `fullPaid`             | Boolean   | Indicates whether the bill has been fully paid (`true` means the full amount has been paid). |
 
 ---
 
 ### 2.5 Step 5: Receive Certificate (ASC → MP)
 
 This endpoint allows ASC to submit an issued certificate metadata to MP once payment is confirmed. The certificate submission consists of a metadata in JSON format in a single request.
-
+On Certificate Also we will need to get more information as you can provide to us.
 **Endpoint**
 
 `POST http://102.223.9.203:8080/api/v1/certificates`
@@ -221,15 +235,15 @@ This endpoint allows ASC to submit an issued certificate metadata to MP once pay
 
 **Field Descriptions**
 
-| Field | Data Type | Description                                              |
-| --- |-----------|----------------------------------------------------------|
-| `certificateNumber` | String    | Unique certificate reference number issued by ASC.       |
-| `certificate` | Object    | Is un Object contain certificateNumber, issueDate, customerId.     |
-| `issueDate` | Date      | Date on which the certificate was issued (`YYYY-MM-DD`). |
-| `customerId` | String    | Customer identifier associated with the certificate.     |
-| `ascApplicationNumber` | String    | ASC application number associated with the certificate.  |
-| `status` | String    | ASC Should state whether the Inpection `SUCCESS/FAIL`    |
-| `fee` | Decimal   | Levy amount for the respective goods line, in USD.       |
+| Field                  | Data Type | Description                                                    |
+|------------------------|-----------|----------------------------------------------------------------|
+| `certificateNumber`    | String    | Unique certificate reference number issued by ASC.             |
+| `certificate`          | Object    | Is un Object contain certificateNumber, issueDate, customerId. |
+| `issueDate`            | Date      | Date on which the certificate was issued (`YYYY-MM-DD`).       |
+| `customerId`           | String    | Customer identifier associated with the certificate.           |
+| `ascApplicationNumber` | String    | ASC application number associated with the certificate.        |
+| `status`               | String    | ASC Should state whether the Inpection `SUCCESS/FAIL`          |
+| `fee`                  | Decimal   | Levy amount for the respective goods line, in USD.             |
 
 **Validation Requirements**
 
@@ -261,13 +275,13 @@ If all validations pass, MP will accept the certificate, store the PDF document,
 
 ### 4.1 Workflow Overview
 
-| Step | Stage | Direction | Endpoint / Action | Purpose |
-| --- | --- | --- | --- | --- |
-| 1 | Customer Information | MP → ASC | Push Customer Data | Share registered customer profile and TIN details. |
-| 2 | Receive Application | ASC → MP | `POST /api/v1/asc-application` | Receive ASC application details and associated goods lines. |
-| 3 | Share Bill Information | MP → ASC | Push Bill Data | Share generated payment control number and bill amount. |
-| 4 | Payment Information | MP → ASC | Push Payment Data | Share payment confirmation and transaction reference. |
-| 5 | Receive Certificate | ASC → MP | `POST /api/v1/certificates` | Receive issued certificate PDF and its metadata. |
+| Step | Stage                  | Direction | Endpoint / Action              | Purpose                                                     |
+| --- |------------------------| --- |--------------------------------|-------------------------------------------------------------|
+| 1 | Customer Information   | MP → ASC | Push Customer Data             | Share registered customer profile and TIN details.          |
+| 2 | Receive Application    | ASC → MP | `POST /api/v1/asc-application` | Receive ASC application details and associated goods lines. |
+| 3 | Share Bill Information | MP → ASC | Push Bill Data                 | Share generated payment control number and bill amount.     |
+| 4 | Payment Information    | MP → ASC | Push Payment Data              | Share payment confirmation and transaction reference.       |
+| 5 | Receive Certificate    | ASC → MP | `POST /api/v1/certificates`    | Receive issued certificate PDF and its metadata.            |
 
 ### 4.2 Data Fields by Direction
 
@@ -307,12 +321,12 @@ Used to confirm receipt, validation, or processing outcome for outbound MP-to-AS
 
 ### Fields
 
-| Field | Type | Required | Description                                                                                              |
-| --- | --- | --- |----------------------------------------------------------------------------------------------------------|
-| `eventType` | `ActEventType` | Yes | Identifies the domain event being acknowledged (`PAYMENT_INFO`, `BILLING_INFO`, `CUSTOMER_INFO`).        |
-| `status` | `Status` | Yes | Outcome or current processing state of the event. SUCCESS,FAILED,EXCEPTION                               |
-| `message` | `String` | Yes | Human-readable detail explaining the result, validation error, or processing note.                       |
-| `referenceNumber` | `String` | Yes | Business/correlation reference (e.g., `ascApplicationNumber`, `customerId`, or `trxRef`).                |
-| `timestamp` | `String` | Yes | ISO-8601 timestamp indicating when the acknowledgment was generated (e.g., `2026-12-01T15:25:00+03:00`). |
+| Field               | Type | Required | Description                                                                                              |
+|---------------------| --- | --- |----------------------------------------------------------------------------------------------------------|
+| `eventType`         | `ActEventType` | Yes | Identifies the domain event being acknowledged (`PAYMENT_INFO`, `BILLING_INFO`, `CUSTOMER_INFO`).        |
+| `status`            | `Status` | Yes | Outcome or current processing state of the event. SUCCESS,FAILED,EXCEPTION                               |
+| `message`           | `String` | Yes | Human-readable detail explaining the result, validation error, or processing note.                       |
+| `referenceNumber`   | `String` | Yes | Business/correlation reference (e.g., `ascApplicationNumber`, `customerId`, or `trxRef`).                |
+| `timestamp`         | `String` | Yes | ISO-8601 timestamp indicating when the acknowledgment was generated (e.g., `2026-12-01T15:25:00+03:00`). |
 
 ---
