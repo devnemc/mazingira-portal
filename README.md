@@ -1,4 +1,4 @@
-# APC Integration Documentation with ASC
+# Integration Documentation with ASC
 
 ## 1. Introduction
 
